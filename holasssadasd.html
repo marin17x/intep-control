@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>INTEP Control - Gestion de estudiantes</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #e1f0fa 0%, #b3c6f7 100%);
+            margin: 0;
+            padding: 0;
+        }
+        .header {
+            background: linear-gradient(90deg, #1565c0 60%, #42a5f5 100%);
+            color: white;
+            padding: 16px 0 16px 140px;
+            text-align: left;
+            position: relative;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.10);
+        }
+        .logo-yumbo {
+            position: absolute;
+            top: 12px;
+            left: 24px;
+            height: 70px;
+            width: 70px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.10);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .logo-yumbo img {
+            height: 50px;
+            width: 50px;
+        }
+        .title {
+            font-size: 2.4rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+        }
+        .admin-icon {
+            position: absolute;
+            top: 22px;
+            right: 32px;
+            cursor: pointer;
+            font-size: 32px;
+            transition: color 0.3s;
+        }
+        .admin-icon:hover {
+            color: #90caf9;
+        }
+        .scanner-container {
+            margin: 60px auto;
+            text-align: center;
+            max-width: 520px;
+            background: rgba(255,255,255,0.98);
+            border-radius: 18px;
+            box-shadow: 0 4px 32px rgba(21,101,192,0.08);
+            padding: 42px 32px;
+        }
+        .hidden {
+            display: none;
+        }
+        .admin-container {
+            margin: 50px auto;
+            max-width: 760px;
+            background: rgba(255,255,255,0.98);
+            border-radius: 18px;
+            box-shadow: 0 4px 32px rgba(33,150,243,0.10);
+            padding: 42px 32px;
+            text-align: left;
+        }
+        input, select {
+            font-size: 18px;
+            border-radius: 7px;
+            border: 1px solid #90caf9;
+            padding: 6px 12px;
+            margin: 5px 0;
+            width: 70%;
+            outline: none;
+            transition: border 0.3s;
+        }
+        input:focus, select:focus {
+            border: 2px solid #1565c0;
+        }
+        button {
+            font-size: 18px;
+            padding: 8px 20px;
+            background: linear-gradient(90deg, #42a5f5 60%, #1565c0 100%);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            box-shadow: 0 2px 6px #1565c044;
+            margin-top: 12px;
+            cursor: pointer;
+            transition: background 0.3s, transform 0.2s;
+        }
+        button:hover {
+            background: linear-gradient(70deg, #64b5f6 80%, #1976d2 100%);
+            transform: scale(1.06);
+        }
+        .msg {
+            margin-top: 15px;
+            font-size: 1.1rem;
+        }
+        table {
+            width: 100%;
+            margin-top: 22px;
+            border-radius: 8px;
+            overflow: hidden;
+            border-collapse: separate;
+            border-spacing: 0;
+            box-shadow: 0 2px 12px rgba(21,101,192,0.08);
+            background: white;
+        }
+        thead tr {
+            background: linear-gradient(90deg, #1565c0 50%, #1976d2 100%);
+            color: #fff;
+            font-size: 1.14rem;
+        }
+        th, td {
+            padding: 12px 8px;
+            border-bottom: 1px solid #e3f2fd;
+            text-align: left;
+        }
+        th {
+            border-bottom: 3px solid #90caf9;
+        }
+        tr:last-child td {
+            border-bottom: none;
+        }
+        /* Ajustes específicos para la lista de estudiantes: sección más amplia y tabla centrada con espacio entre filas */
+        #listaEstudiantes {
+            max-width: 1100px;
+            margin: 18px auto;
+            padding: 18px 22px;
+            box-sizing: border-box;
+            overflow-x: auto; /* permitir scroll horizontal en pantallas pequeñas */
+        }
+
+        #listaEstudiantes table {
+            table-layout: fixed;
+            width: 100%;
+            max-width: none;
+            margin: 6px auto;
+            border-radius: 12px;
+            overflow: visible;
+            border-collapse: separate;
+            border-spacing: 0 12px; /* espacio vertical entre filas */
+            background: transparent;
+        }
+        #listaEstudiantes th, #listaEstudiantes td {
+            vertical-align: middle;
+            white-space: normal;
+            word-break: break-word;
+            padding: 18px 16px;
+            background: transparent;
+        }
+        /* Definir anchos de columnas para que queden alineadas y aprovechen espacio */
+        #listaEstudiantes thead th:nth-child(1),
+        #listaEstudiantes tbody td:nth-child(1) { width: 14%; }
+        #listaEstudiantes thead th:nth-child(2),
+        #listaEstudiantes tbody td:nth-child(2) { width: 46%; }
+        #listaEstudiantes thead th:nth-child(3),
+        #listaEstudiantes tbody td:nth-child(3) { width: 26%; }
+        #listaEstudiantes thead th:nth-child(4),
+        #listaEstudiantes tbody td:nth-child(4) { width: 6%; text-align: center; }
+        #listaEstudiantes thead th:nth-child(5),
+        #listaEstudiantes tbody td:nth-child(5) { width: 8%; text-align: right; }
+        /* Ajustes para que el texto del header no rote/parta y aproveche el espacio */
+        #listaEstudiantes thead th {
+            white-space: nowrap;
+            padding: 14px 18px;
+            font-size: 16px;
+            text-align: left;
+            vertical-align: middle;
+            color: #fff;
+            background: linear-gradient(90deg, #1565c0 0%, #1976d2 100%);
+        }
+        #listaEstudiantes thead th:first-child { border-top-left-radius: 8px; }
+        #listaEstudiantes thead th:last-child { border-top-right-radius: 8px; }
+        #listaEstudiantes thead th:nth-child(1) { width: 16%; }
+        #listaEstudiantes thead th:nth-child(2) { width: 40%; }
+        #listaEstudiantes thead th:nth-child(3) { width: 28%; }
+        #listaEstudiantes thead th:nth-child(4) { width: 8%; text-align:center; }
+        #listaEstudiantes thead th:nth-child(5) { width: 8%; text-align:center; }
+        /* Mejoras específicas de tipografía para la lista */
+        #listaEstudiantes td:nth-child(1) {
+            font-family: 'Segoe UI', Tahoma, 'Courier New', monospace;
+            font-variant-numeric: tabular-nums;
+            word-break: break-all;
+            color: #0d47a1;
+        }
+        #listaEstudiantes td:nth-child(2) {
+            font-size: 15px;
+            line-height: 1.35;
+            color: #222;
+        }
+        .semester-badge {
+            display: inline-block;
+            min-width: 34px;
+            padding: 6px 8px;
+            border-radius: 12px;
+            background: #e8f4ff;
+            color: #1565c0;
+            font-weight: 700;
+            font-size: 14px;
+            text-align: center;
+        }
+        /* Estilo y centrado del botón Cerrar en la lista de estudiantes */
+        #listaEstudiantes .close-btn {
+            display: block;
+            width: 160px;
+            margin: 18px auto 8px auto;
+            padding: 10px 16px;
+            font-size: 16px;
+            border-radius: 10px;
+            background: linear-gradient(90deg, #42a5f5 60%, #1565c0 100%);
+            color: white;
+            border: none;
+            box-shadow: 0 6px 18px rgba(21,101,192,0.12);
+            cursor: pointer;
+        }
+        #listaEstudiantes .close-btn:hover {
+            transform: translateY(-2px);
+        }
+        #listaEstudiantes thead th:nth-child(5),
+        #listaEstudiantes tbody td:nth-child(5) {
+            width: 12%; /* Acciones */
+            text-align: right;
+        }
+        /* Estilos para botones/iconos dentro de la lista para una presentación limpia */
+        #listaEstudiantes .action-buttons {
+            display: flex;
+            gap: 8px;
+            justify-content: flex-end;
+            align-items: center;
+        }
+        #listaEstudiantes button {
+            width: 44px;
+            height: 44px;
+            padding: 0;
+            border-radius: 8px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: none;
+            cursor: pointer;
+        }
+        #listaEstudiantes button svg {
+            width: 18px;
+            height: 18px;
+            display: block;
+        }
+        #listaEstudiantes button.edit-btn {
+            background: linear-gradient(90deg, #42a5f5 60%, #1565c0 100%);
+            color: white;
+            box-shadow: 0 2px 6px rgba(21,101,192,0.12);
+        }
+        #listaEstudiantes button.edit-btn:hover {
+            transform: translateY(-2px);
+        }
+        #listaEstudiantes button.delete-btn {
+            background: #f44336;
+            color: white;
+            box-shadow: 0 2px 6px rgba(244,67,54,0.12);
+        }
+        #listaEstudiantes button.delete-btn:hover {
+            transform: translateY(-2px);
+        }
+        /* Estilo de filas para simular tarjetas con separación */
+        #listaEstudiantes tbody tr {
+            background: #fff;
+            box-shadow: 0 6px 18px rgba(21,101,192,0.06);
+            border-radius: 10px;
+            display: table-row;
+        }
+        /* Asegurar que las celdas interiores mantengan el fondo blanco y el padding dentro de la tarjeta */
+        #listaEstudiantes tbody tr td {
+            background: transparent; /* dejar que el tr muestre el fondo */
+        }
+        optgroup {
+            font-weight: bold;
+            background: #e3f2fd;
+        }
+        form#formAgregarEstudiante {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+        form#formAgregarEstudiante label {
+            align-self: flex-start;
+            font-weight: bold;
+            margin-bottom: 4px;
+        }
+        form#formAgregarEstudiante input,
+        form#formAgregarEstudiante select {
+            width: 100%;
+            max-width: 400px;
+        }
+        form#formAgregarEstudiante button {
+            width: 120px;
+            margin-top: 12px;
+        }
+        .admin-container .button-group {
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+            margin-top: 20px;
+        }
+        .admin-container .button-group button {
+            padding: 10px 20px;
+            font-size: 16px;
+            border-radius: 8px;
+            background: linear-gradient(90deg, #42a5f5 60%, #1565c0 100%);
+            color: white;
+            border: none;
+            cursor: pointer;
+            transition: background 0.3s, transform 0.2s;
+        }
+        .admin-container .button-group button:hover {
+            background: linear-gradient(70deg, #64b5f6 80%, #1976d2 100%);
+            transform: scale(1.06);
+        }
+        @media (max-width: 700px) {
+            .header {padding-left: 100px;}
+            .admin-container, .scanner-container {max-width:95vw; padding:18px 8px;}
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="logo-yumbo">
+            <img src="https://tse2.mm.bing.net/th/id/OIP.AuWO7u55YMCjYthAONPj1QHaI_?rs=1&pid=ImgDetMain&o=7&rm=3" alt="Logo intep"/>
+        </div>
+        <span class="title">INTEP Control</span>
+        <span class="admin-icon" id="adminIcon" onclick="mostrarAdminLogin()" title="Entrar como administrador">&#128272;</span>
+    </div>
+
+    <div class="scanner-container" id="userScanner">
+        <h2 style="color:#1565c0">Bienvenido al intep</h2>
+        <input type="text" id="codigoEstudiante" placeholder="Escanea tu código aquí..." />
+        <br/>
+        <button onclick="registrarAcceso()">Registrar acceso</button>
+        <div id="mensajeRegistro" class="msg"></div>
+    </div>
+
+    <div class="scanner-container hidden" id="adminLogin">
+        <h2 style="color:#1565c0">Iniciar sesión administrador</h2>
+        <input type="text" id="adminuser" placeholder="correo/identificacion" />
+        <input type="password" id="adminPassword" placeholder="Contraseña..." />
+        <br/>
+        <button onclick="iniciarSesionAdmin()">Entrar</button>
+        <button onclick="cerrarAdminLogin()" style="background:#eee; color:#333; margin-left:10px;">Cancelar</button>
+        <div id="mensajeErrorAdmin" class="msg" style="color:red"></div>
+    </div>
+
+    <div class="admin-container hidden" id="adminPanel">
+        <h2 style="color:#1565c0">Registro Estudiante</h2>
+        <div style="margin-bottom:14px">
+            <label for="filtroCarrera"><strong>Filtrar por carrera y semestre:</strong></label>
+            <select id="filtroCarrera" onchange="aplicarFiltros()">
+                <option value="todas">Todas</option>
+                <optgroup label="Soportes informaticos y redes">
+                    <option value="soportes informaticos y redes-1">Semestre 1</option>
+                    <option value="soportes informaticos y redes-2">Semestre 2</option>
+                    <option value="soportes informaticos y redes-3">Semestre 3</option>
+                    <option value="soportes informaticos y redes-4">Semestre 4</option>
+                </optgroup>
+                <optgroup label="Diseño grafico">
+                    <option value="diseño grafico-1">Semestre 1</option>
+                    <option value="diseño grafico-2">Semestre 2</option>
+                    <option value="diseño grafico-3">Semestre 3</option>
+                    <option value="diseño grafico-4">Semestre 4</option>
+                </optgroup>
+                <optgroup label="Administracion de empresas">
+                    <option value="administracion de empresas-1">Semestre 1</option>
+                    <option value="administracion de empresas-2">Semestre 2</option>
+                    <option value="administracion de empresas-3">Semestre 3</option>
+                    <option value="administracion de empresas-4">Semestre 4</option>
+                </optgroup>
+                <optgroup label="Promotoria ambiental">
+                    <option value="promotoria ambiental-1">Semestre 1</option>
+                    <option value="promotoria ambiental-2">Semestre 2</option>
+                    <option value="promotoria ambiental-3">Semestre 3</option>
+                    <option value="promotoria ambiental-4">Semestre 4</option>
+                </optgroup>
+            </select>
+        </div>
+        <table id="tablaRegistros">
+            <thead>
+                <tr>
+                    <th>Código</th>
+                    <th>Nombre</th>
+                    <th>Carrera</th>
+                    <th>Semestre</th>
+                    <th>Hora de registro</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr data-carrera="soportes informaticos y redes" data-semestre="1">
+                    <td>0001</td>
+                    <td>Estudiante A</td>
+                    <td>soportes informaticos y redes</td>
+                    <td>1</td>
+                    <td>2:30pm</td>
+                </tr>
+                <tr data-carrera="diseño grafico" data-semestre="2">
+                    <td>0002</td>
+                    <td>Estudiante B</td>
+                    <td>diseño grafico</td>
+                    <td>2</td>
+                    <td>3:00pm</td>
+                </tr>
+                <tr data-carrera="administracion de empresas" data-semestre="3">
+                    <td>0003</td>
+                    <td>Estudiante C</td>
+                    <td>administracion de empresas</td>
+                    <td>3</td>
+                    <td>3:30pm</td>
+                </tr>
+            </tbody>
+        </table>
+        <div class="button-group">
+            <button onclick="mostrarListaEstudiantes()">Ver lista de estudiantes</button>
+            <button onclick="mostrarFormularioAgregar()">Añadir estudiante</button>
+        </div>
+        <div class="button-group">
+            <button onclick="exportarRegistrosExcel()">Exportar a Excel</button>
+            <input type="date" id="fechaFiltro" onchange="filtrarPorFecha()" />
+            <button type="button" onclick="limpiarFechaFiltro()" style="background:#eee; color:#333;">Limpiar</button>
+        </div>
+    </div>
+
+    <div id="listaEstudiantes" class="scanner-container hidden">
+        <h2 style="color:#1565c0">Lista de Estudiantes</h2>
+        <table>
+            <thead>
+                    <tr>
+                        <th>Código</th>
+                        <th>Nombre</th>
+                        <th>Carrera</th>
+                        <th>Semestre</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+            <tbody id="tablaListaEstudiantes"></tbody>
+        </table>
+    <button class="close-btn" onclick="cerrarListaEstudiantes()">Cerrar</button>
+    </div>
+
+    <div id="formularioAgregar" class="scanner-container hidden">
+        <h2 style="color:#1565c0; text-align:center;">Añadir Nuevo Estudiante</h2>
+        <form id="formAgregarEstudiante" onsubmit="agregarNuevoEstudiante(event)">
+            <label for="nuevoCodigo">Código:</label>
+            <input type="text" id="nuevoCodigo" required>
+            <input type="hidden" id="originalCodigo" value="">
+
+            <label for="nuevoNombre">Nombre:</label>
+            <input type="text" id="nuevoNombre" required>
+
+            <label for="nuevaCarrera">Carrera:</label>
+            <select id="nuevaCarrera" required>
+                <option value="">Seleccione una carrera</option>
+                <option value="soportes informaticos y redes">Soportes informáticos y redes</option>
+                <option value="diseño grafico">Diseño gráfico</option>
+                <option value="administracion de empresas">Administración de empresas</option>
+                <option value="promotoria ambiental">Promotoria ambiental</option>
+            </select>
+
+            <label for="nuevoSemestre">Semestre:</label>
+            <select id="nuevoSemestre" required>
+                <option value="">Seleccione un semestre</option>
+                <option value="1">Semestre 1</option>
+                <option value="2">Semestre 2</option>
+                <option value="3">Semestre 3</option>
+                <option value="4">Semestre 4</option>
+            </select>
+
+            <div style="display: flex; gap: 12px;">
+                <button type="submit" id="btnGuardar">Guardar</button>
+                <button type="button" onclick="cerrarFormularioAgregar()">Cancelar</button>
+            </div>
+        </form>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script>
+        function mostrarAdminLogin() {
+            document.getElementById('adminLogin').classList.remove('hidden');
+            document.getElementById('mensajeErrorAdmin').textContent = '';
+        }
+        function cerrarAdminLogin() {
+            document.getElementById('adminLogin').classList.add('hidden');
+            document.getElementById('mensajeErrorAdmin').textContent = '';
+        }
+        function iniciarSesionAdmin() {
+            const passwordInput = document.getElementById('adminPassword').value;
+            if (passwordInput === 'admin123') {
+                document.getElementById('adminLogin').classList.add('hidden');
+                document.getElementById('userScanner').classList.add('hidden');
+                document.getElementById('adminPanel').classList.remove('hidden');
+
+                // Cambiar el candado por una flecha
+                const adminIcon = document.getElementById('adminIcon');
+                adminIcon.innerHTML = '&#x2b05;';
+                adminIcon.title = 'Volver a la página principal';
+                adminIcon.onclick = volverAPaginaPrincipal;
+            } else {
+                document.getElementById('mensajeErrorAdmin').textContent = 'Contraseña incorrecta';
+            }
+        }
+
+        function volverAPaginaPrincipal() {
+            document.getElementById('adminPanel').classList.add('hidden');
+            document.getElementById('userScanner').classList.remove('hidden');
+
+            // Restaurar el candado
+            const adminIcon = document.getElementById('adminIcon');
+            adminIcon.innerHTML = '&#128272;';
+            adminIcon.title = 'Entrar como administrador';
+            adminIcon.onclick = mostrarAdminLogin;
+        }
+
+        // Filtro por carrera y semestre
+        function aplicarFiltros() {
+            const filtro = document.getElementById('filtroCarrera').value;
+            const filas = document.querySelectorAll('#tablaRegistros tbody tr');
+            filas.forEach(fila => {
+                const carrera = fila.dataset.carrera;
+                const semestre = fila.dataset.semestre;
+                const valorFila = carrera + '-' + semestre;
+                const mostrar = (filtro === 'todas' || valorFila === filtro);
+                fila.style.display = mostrar ? '' : 'none';
+            });
+        }
+
+        function registrarAcceso() {
+            const codigoInput = document.getElementById('codigoEstudiante').value.trim();
+            const mensajeRegistro = document.getElementById('mensajeRegistro');
+            if (!codigoInput) {
+                mensajeRegistro.style.color = 'red';
+                mensajeRegistro.textContent = 'Por favor escanea o ingresa un código válido.';
+                return;
+            }
+
+            // Obtener estudiantes desde localStorage
+            const estudiantes = JSON.parse(localStorage.getItem('estudiantes') || '{}');
+
+            // parseScannedStudent: si el scanner devuelve una cadena que contiene la info,
+            // esta función la parsea. Si el código ya existe en estudiantes, lo devuelve directamente.
+            function parseScannedStudent(scanned) {
+                // Primero, si existe en la base local, devolverlo
+                if (estudiantes[scanned]) return estudiantes[scanned];
+
+                // Intentar detectar separadores comunes
+                const seps = ['|', ';', ',', ':'];
+                let parts = null;
+                for (const s of seps) {
+                    if (scanned.indexOf(s) !== -1) {
+                        parts = scanned.split(s).map(p => p.trim()).filter(p => p !== '');
+                        break;
+                    }
+                }
+
+                // Si no detectamos separador pero la cadena contiene espacios y 3+ palabras,
+                // no la procesamos automáticamente (evitar falsos positivos)
+                if (!parts) return null;
+
+                // Asumir formats: [codigo, nombre, carrera, semestre] o [codigo, nombre, carrera]
+                let codigo = null, nombre = null, carrera = null, semestre = '';
+                if (parts.length >= 4) {
+                    codigo = parts[0];
+                    nombre = parts[1];
+                    carrera = parts[2];
+                    semestre = parts[3];
+                } else if (parts.length === 3) {
+                    codigo = parts[0];
+                    nombre = parts[1];
+                    carrera = parts[2];
+                } else if (parts.length === 2) {
+                    codigo = parts[0];
+                    nombre = parts[1];
+                } else {
+                    return null;
+                }
+
+                return { codigo, nombre, carrera: carrera || '', semestre: semestre || '' };
+            }
+
+            // Intentar obtener estudiante ya guardado o parsear el código scaneado
+            let estudiante = estudiantes[codigoInput] || parseScannedStudent(codigoInput);
+
+            // Si se pudo parsear y no estaba en la base, persistirlo para futuras búsquedas
+            if (estudiante && !estudiantes[estudiante.codigo]) {
+                // Asegurar que el campo codigo exista
+                if (!estudiante.codigo) estudiante.codigo = codigoInput;
+                estudiantes[estudiante.codigo] = estudiante;
+                localStorage.setItem('estudiantes', JSON.stringify(estudiantes));
+            }
+
+            if (!estudiante) {
+                mensajeRegistro.style.color = 'red';
+                mensajeRegistro.textContent = 'Código no reconocido.';
+                return;
+            }
+
+            const ahora = new Date();
+            const horaRegistro = ahora.toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit', hour12: true });
+            const fechaRegistro = ahora.toLocaleDateString('es-CO');
+            const fechaISO = ahora.toISOString().slice(0, 10); // yyyy-mm-dd
+
+            // Guardar registro en localStorage
+            const registros = JSON.parse(localStorage.getItem('registros') || '[]');
+            const nuevoRegistro = {
+                codigo: estudiante.codigo,
+                nombre: estudiante.nombre,
+                carrera: estudiante.carrera,
+                semestre: estudiante.semestre,
+                fecha: fechaRegistro,
+                hora: horaRegistro,
+                fechaISO: fechaISO
+            };
+            registros.push(nuevoRegistro);
+            localStorage.setItem('registros', JSON.stringify(registros));
+
+            const tabla = document.getElementById('tablaRegistros').querySelector('tbody');
+            const fila = document.createElement('tr');
+            fila.dataset.carrera = estudiante.carrera;
+            fila.dataset.semestre = estudiante.semestre;
+            fila.dataset.date = fechaISO;
+            fila.dataset.code = estudiante.codigo;
+            fila.innerHTML = `<td>${estudiante.codigo}</td>
+                              <td>${estudiante.nombre}</td>
+                              <td>${estudiante.carrera}</td>
+                              <td>${estudiante.semestre}</td>
+                              <td>${fechaRegistro} ${horaRegistro}</td>`;
+            tabla.appendChild(fila);
+
+            mensajeRegistro.style.color = '#1565c0';
+            mensajeRegistro.textContent = `Acceso registrado para ${estudiante.nombre} a las ${horaRegistro}`;
+
+            document.getElementById('codigoEstudiante').value = '';
+            aplicarFiltros(); // mantiene filtros activos
+        }
+
+        function parseFechaToISO(fechaStr) {
+            // Intenta detectar formatos comunes y convertir a yyyy-mm-dd
+            if (!fechaStr) return null;
+            // Si ya es ISO (yyyy-mm-dd)
+            if (/^\d{4}-\d{2}-\d{2}$/.test(fechaStr)) return fechaStr;
+            // Si es dd/mm/yyyy o d/m/yyyy
+            const dmy = fechaStr.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+            if (dmy) {
+                const d = dmy[1].padStart(2, '0');
+                const m = dmy[2].padStart(2, '0');
+                const y = dmy[3];
+                return `${y}-${m}-${d}`;
+            }
+            // Si es month name formats or other, try Date parsing
+            const parsed = new Date(fechaStr);
+            if (!isNaN(parsed.getTime())) return parsed.toISOString().slice(0, 10);
+            return null;
+        }
+
+        function cargarRegistros() {
+            const registros = JSON.parse(localStorage.getItem('registros') || '[]');
+            const tabla = document.getElementById('tablaRegistros').querySelector('tbody');
+            tabla.innerHTML = '';
+
+            let changed = false;
+
+            registros.forEach((registro, idx) => {
+                // Normalizar fecha ISO y guardar si falta
+                let iso = registro.fechaISO || parseFechaToISO(registro.fecha);
+                if (!iso) {
+                    // Si no se pudo parsear, asignar fecha actual como fallback
+                    iso = new Date().toISOString().slice(0, 10);
+                }
+                if (!registro.fechaISO) {
+                    registros[idx].fechaISO = iso;
+                    changed = true;
+                }
+
+                const fila = document.createElement('tr');
+                fila.dataset.carrera = registro.carrera;
+                fila.dataset.semestre = registro.semestre;
+                fila.dataset.date = iso;
+                fila.dataset.code = registro.codigo || '';
+                fila.innerHTML = `<td>${registro.codigo || ''}</td>
+                                  <td>${registro.nombre}</td>
+                                  <td>${registro.carrera}</td>
+                                  <td>${registro.semestre}</td>
+                                  <td>${registro.fecha} ${registro.hora}</td>`;
+                tabla.appendChild(fila);
+            });
+
+            if (changed) {
+                // Actualizar localStorage con fechaISO añadida
+                localStorage.setItem('registros', JSON.stringify(registros));
+            }
+        }
+
+        // Cargar registros al iniciar la página y configurar el auto-envío del scanner
+        function setupScannerAutoSubmit() {
+            const input = document.getElementById('codigoEstudiante');
+            if (!input) return;
+            input.autofocus = true;
+            input.setAttribute('aria-label','Campo de código. Escanee su código; se registrará automáticamente.');
+            try { input.focus(); } catch (e) {}
+
+            // Envío con tecla Enter (muchos escáneres envían Enter al final)
+            input.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    registrarAcceso();
+                }
+            });
+
+            // Envío tras pegar (por si el scanner pega el contenido)
+            input.addEventListener('paste', function() {
+                setTimeout(() => {
+                    const v = input.value.trim();
+                    if (v) registrarAcceso();
+                }, 50);
+            });
+
+            // Debounce input: si llega una cadena rápida (scanner sin Enter), enviar tras pausa
+            let timeout = null;
+            const DEBOUNCE_MS = 300; // milisegundos de espera tras el último caracter
+            const MIN_LENGTH = 4; // longitud mínima para evitar envíos por errores de tipeo
+            input.addEventListener('input', function() {
+                if (timeout) clearTimeout(timeout);
+                timeout = setTimeout(() => {
+                    const v = input.value.trim();
+                    if (v.length >= MIN_LENGTH) registrarAcceso();
+                }, DEBOUNCE_MS);
+            });
+        }
+
+        window.addEventListener('load', function() {
+            cargarRegistros();
+            setupScannerAutoSubmit();
+
+            // Por defecto, aplicar filtro al día de hoy para que no se muestren registros de otros días
+            const fechaInput = document.getElementById('fechaFiltro');
+            if (fechaInput) {
+                const hoy = new Date().toISOString().slice(0,10); // yyyy-mm-dd
+                fechaInput.value = hoy;
+                filtrarPorFecha();
+            }
+        });
+
+        // Función para mostrar la lista de estudiantes
+        function mostrarListaEstudiantes() {
+            const estudiantes = JSON.parse(localStorage.getItem('estudiantes') || '{}');
+            const tabla = document.getElementById('tablaListaEstudiantes');
+            tabla.innerHTML = '';
+
+            Object.values(estudiantes).forEach(estudiante => {
+                const fila = document.createElement('tr');
+                fila.innerHTML = `
+                    <td>${estudiante.codigo}</td>
+                    <td>${estudiante.nombre}</td>
+                    <td>${estudiante.carrera}</td>
+                    <td>${estudiante.semestre}</td>
+                    <td>
+                        <div class="action-buttons">
+                            <button type="button" class="edit-btn" onclick="editarEstudiante('${estudiante.codigo}')" aria-label="Editar estudiante">
+                                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                    <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" fill="currentColor" />
+                                </svg>
+                            </button>
+                            <button type="button" class="delete-btn" onclick="eliminarEstudiante('${estudiante.codigo}')" aria-label="Eliminar estudiante">
+                                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                    <path d="M6 19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z" fill="currentColor" />
+                                </svg>
+                            </button>
+                        </div>
+                    </td>
+                `;
+                tabla.appendChild(fila);
+            });
+
+            document.getElementById('adminPanel').classList.add('hidden');
+            document.getElementById('listaEstudiantes').classList.remove('hidden');
+        }
+
+        // Función para cerrar la lista de estudiantes
+        function cerrarListaEstudiantes() {
+            document.getElementById('listaEstudiantes').classList.add('hidden');
+            document.getElementById('adminPanel').classList.remove('hidden');
+        }
+
+        // Función para mostrar el formulario de añadir estudiante
+        function mostrarFormularioAgregar() {
+            document.getElementById('adminPanel').classList.add('hidden');
+            document.getElementById('formularioAgregar').classList.remove('hidden');
+        }
+
+        // Función para cerrar el formulario de añadir estudiante
+        function cerrarFormularioAgregar() {
+            document.getElementById('formularioAgregar').classList.add('hidden');
+            document.getElementById('adminPanel').classList.remove('hidden');
+            // limpiar estado de edición si existe
+            const original = document.getElementById('originalCodigo');
+            if (original) original.value = '';
+            const btn = document.getElementById('btnGuardar');
+            if (btn) btn.textContent = 'Guardar';
+        }
+
+        function editarEstudiante(codigo) {
+            const estudiantes = JSON.parse(localStorage.getItem('estudiantes') || '{}');
+            const est = estudiantes[codigo];
+            if (!est) {
+                alert('Estudiante no encontrado.');
+                return;
+            }
+            // llenar formulario y cambiar a modo edición
+            document.getElementById('nuevoCodigo').value = est.codigo || '';
+            document.getElementById('nuevoNombre').value = est.nombre || '';
+            document.getElementById('nuevaCarrera').value = est.carrera || '';
+            document.getElementById('nuevoSemestre').value = est.semestre || '';
+            document.getElementById('originalCodigo').value = est.codigo || '';
+            document.getElementById('btnGuardar').textContent = 'Actualizar';
+
+            document.getElementById('adminPanel').classList.add('hidden');
+            document.getElementById('formularioAgregar').classList.remove('hidden');
+        }
+
+        function eliminarEstudiante(codigo) {
+            if (!confirm('¿Eliminar estudiante ' + codigo + '? Esta acción eliminará sus datos guardados.')) return;
+            const estudiantes = JSON.parse(localStorage.getItem('estudiantes') || '{}');
+            if (!estudiantes[codigo]) {
+                alert('Estudiante no encontrado.');
+                return;
+            }
+            delete estudiantes[codigo];
+            localStorage.setItem('estudiantes', JSON.stringify(estudiantes));
+            alert('Estudiante eliminado.');
+            // Si la lista está abierta, recargarla
+            if (!document.getElementById('listaEstudiantes').classList.contains('hidden')) {
+                mostrarListaEstudiantes();
+            }
+        }
+
+        // Función para añadir un nuevo estudiante
+        function agregarNuevoEstudiante(event) {
+            event.preventDefault();
+
+            const codigo = document.getElementById('nuevoCodigo').value;
+            const nombre = document.getElementById('nuevoNombre').value;
+            const carrera = document.getElementById('nuevaCarrera').value;
+            const semestre = document.getElementById('nuevoSemestre').value;
+            const original = document.getElementById('originalCodigo').value;
+
+            let estudiantes = JSON.parse(localStorage.getItem('estudiantes') || '{}');
+
+            if (original && original !== '') {
+                // Modo edición
+                if (codigo !== original && estudiantes[codigo]) {
+                    alert('No se puede cambiar el código: ya existe otro estudiante con ese código.');
+                    return;
+                }
+                // Eliminar la clave antigua si cambió
+                if (codigo !== original) {
+                    delete estudiantes[original];
+                }
+                estudiantes[codigo] = { codigo, nombre, carrera, semestre };
+                localStorage.setItem('estudiantes', JSON.stringify(estudiantes));
+                alert('Estudiante actualizado correctamente.');
+                document.getElementById('originalCodigo').value = '';
+                document.getElementById('btnGuardar').textContent = 'Guardar';
+                cerrarFormularioAgregar();
+                return;
+            }
+
+            // Modo crear
+            if (estudiantes[codigo]) {
+                alert('Ya existe un estudiante con este código.');
+                return;
+            }
+
+            estudiantes[codigo] = { codigo, nombre, carrera, semestre };
+            localStorage.setItem('estudiantes', JSON.stringify(estudiantes));
+
+            alert('Estudiante añadido correctamente.');
+            cerrarFormularioAgregar();
+        }
+
+        function exportarRegistrosExcel() {
+            const registros = JSON.parse(localStorage.getItem('registros') || '[]');
+            if (registros.length === 0) {
+                alert('No hay registros para exportar.');
+                return;
+            }
+
+            // Crear un libro de Excel
+            const wb = {
+                SheetNames: ['Registros'],
+                Sheets: {}
+            };
+
+            // Crear la hoja de Excel
+            const ws = {};
+            const encabezados = ['Código','Nombre', 'Carrera', 'Semestre', 'Fecha', 'Hora'];
+            const filas = [encabezados, ...registros.map(registro => [
+                registro.codigo || '',
+                registro.nombre,
+                registro.carrera,
+                registro.semestre,
+                registro.fecha,
+                registro.hora
+            ])];
+
+            filas.forEach((fila, i) => {
+                fila.forEach((valor, j) => {
+                    const celda = {
+                        v: valor,
+                        t: typeof valor === 'number' ? 'n' : 's'
+                    };
+                    const celdaRef = XLSX.utils.encode_cell({ r: i, c: j });
+                    ws[celdaRef] = celda;
+                });
+            });
+
+            ws['!ref'] = XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: filas.length - 1, c: encabezados.length - 1 } });
+            wb.Sheets['Registros'] = ws;
+
+            // Generar el archivo Excel
+            const wbout = XLSX.write(wb, { bookType: 'xlsx', type: 'binary' });
+            const blob = new Blob([s2ab(wbout)], { type: 'application/octet-stream' });
+            const enlace = document.createElement('a');
+            enlace.href = URL.createObjectURL(blob);
+            enlace.download = 'registros.xlsx';
+            enlace.click();
+            URL.revokeObjectURL(enlace.href);
+        }
+
+        function s2ab(s) {
+            const buf = new ArrayBuffer(s.length);
+            const view = new Uint8Array(buf);
+            for (let i = 0; i < s.length; i++) {
+                view[i] = s.charCodeAt(i) & 0xFF;
+            }
+            return buf;
+        }
+
+        function filtrarPorFecha() {
+            const fechaSeleccionada = document.getElementById('fechaFiltro').value; // yyyy-mm-dd
+            const tabla = document.getElementById('tablaRegistros').querySelector('tbody');
+            tabla.innerHTML = '';
+
+            // Si no hay fecha seleccionada, mostrar mensaje y no mostrar registros de otros días
+            if (!fechaSeleccionada) {
+                const filaVacia = document.createElement('tr');
+                filaVacia.innerHTML = '<td colspan="5" style="text-align:center; color:gray;">Seleccione una fecha para ver los registros</td>';
+                tabla.appendChild(filaVacia);
+                return;
+            }
+
+            const registros = JSON.parse(localStorage.getItem('registros') || '[]');
+            const filtrados = registros.filter(reg => {
+                // asegurar campo fechaISO
+                const iso = reg.fechaISO || parseFechaToISO(reg.fecha);
+                return iso === fechaSeleccionada;
+            });
+
+            if (filtrados.length === 0) {
+                const filaVacia = document.createElement('tr');
+                filaVacia.innerHTML = '<td colspan="5" style="text-align:center; color:gray;">No hay registros para esta fecha</td>';
+                tabla.appendChild(filaVacia);
+                return;
+            }
+
+            filtrados.forEach(registro => {
+                const fila = document.createElement('tr');
+                fila.dataset.carrera = registro.carrera;
+                fila.dataset.semestre = registro.semestre;
+                fila.dataset.date = registro.fechaISO || parseFechaToISO(registro.fecha);
+                fila.dataset.code = registro.codigo || '';
+                fila.innerHTML = `<td>${registro.codigo || ''}</td>
+                                  <td>${registro.nombre}</td>
+                                  <td>${registro.carrera}</td>
+                                  <td>${registro.semestre}</td>
+                                  <td>${registro.fecha} ${registro.hora}</td>`;
+                tabla.appendChild(fila);
+            });
+        }
+
+        function limpiarFechaFiltro() {
+            document.getElementById('fechaFiltro').value = '';
+            const tabla = document.getElementById('tablaRegistros').querySelector('tbody');
+            tabla.innerHTML = '';
+            const filaVacia = document.createElement('tr');
+            filaVacia.innerHTML = '<td colspan="5" style="text-align:center; color:gray;">Seleccione una fecha para ver los registros</td>';
+            tabla.appendChild(filaVacia);
+        }
+    </script>
+</body>
+</html>
